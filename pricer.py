@@ -24,10 +24,13 @@ def price_option(S, K, r, sigma, T, kind="call", n=1_000_000, seed=42):
     return np.exp(-r * T) * payoff.mean()
 
 
-
 if __name__ == "__main__":
-    print("Call:", price_option(S=100, K=100 , r=0.05, sigma=0.20, T=1))
-    print("Put: ", price_option(S=100, K=100 , r=0.05, sigma=0.20, T=1, kind="put"))
+    for K in (80, 100, 120):
+        call = price_option(S=100, K=K, r=0.05, sigma=0.20, T=1)
+        put = price_option(S=100, K=K, r=0.05, sigma=0.20, T=1, kind="put")
+        print(f"Strike {K}: call {call:.2f}, put {put:.2f}")
+        print(f"   call - put    = {call - put:.2f}")
+        print(f"   S - K*e^(-rT) = {100 - K * np.exp(-0.05):.2f}")
        
 
     

@@ -142,6 +142,62 @@ print(price)
 | `np.maximum(x, 0)` | Replaces negative values with 0 |
 | `(final_price > K).mean()` | Fraction of futures where the call pays out |
 
+## Day 3: Building the pricer
+
+### Functions
+
+A function takes inputs and returns an answer, so I can price any option without editing the code.
+
+| Function | What it does |
+|---|---|
+| `simulate_final_prices(S, r, sigma, T)` | Simulates a million final share prices |
+| `price_option(S, K, r, sigma, T, kind)` | Works out the payoffs, averages them and discounts |
+
+| Code | Meaning |
+|---|---|
+| `def` | Defines a function |
+| `kind="call"` | A default value, used if I don't give one |
+| `return` | Hands back the answer |
+| `raise ValueError(...)` | Stops with a clear message if the input is wrong |
+| `if __name__ == "__main__":` | Runs only when I run this file directly, not when another file imports it |
+| `f"{call:.2f}"` | Prints a value to 2 decimal places |
+
+**European option:** can only be used on the final date.
+
+### Why do calls and puts have different prices?
+
+The simulated share prices are the same, but the payoffs are opposite. A call pays when the share ends above the strike, and a put pays when it ends below.
+
+With S = K = 100, the call is worth more because the share grows on average at the interest rate. If r = 0, both are worth about 7.97.
+
+### Changing the strike (S = 100, r = 0.05, sigma = 0.20, T = 1)
+
+| Strike | Call | Put | Call - put |
+|---|---|---|---|
+| 80 | 24.60 | 0.69 | 23.91 |
+| 100 | 10.45 | 5.57 | 4.88 |
+| 120 | 3.25 | 17.39 | -14.14 |
+
+A higher strike makes a call cheaper (I pay more) and a put more expensive (I receive more).
+
+### Put-call parity
+
+    call - put = S - K * e^(-rT)
+
+- Buying a call and selling a put at the same strike means I will buy the share at K, whether it ends above or below.
+- The outcome is certain, so volatility doesn't affect the difference.
+- It is a useful check: if the two sides don't match, something is wrong with the code. A simulation matches closely, not exactly.
+
+### Git and GitHub
+
+Repository: https://github.com/shiwamdawani/option-pricer
+
+    git add pricer.py notes.md
+    git commit -m "Describe what changed"
+    git push
+
+`add` chooses the files, `commit` saves a version, and `push` uploads it.
+
 ## Interview answers to practise
 
 **What is Monte Carlo simulation?**
@@ -152,6 +208,9 @@ The payoff can't go below zero, but it can keep growing. A wider spread adds ups
 
 **How did you model the share price?**
 I used geometric Brownian motion. It takes today's price, the interest rate, volatility and time, and applies random percentage growth, so prices stay positive. Its main limitation is that it assumes constant volatility.
+
+**What is put-call parity?**
+Buying a call and selling a put at the same strike means you will definitely buy the share at that strike. So the difference in their prices is S - K * e^(-rT), which doesn't depend on volatility. I used it to check my pricer.
 
 ## In my own words
 
@@ -164,7 +223,5 @@ Fill these in without looking at the notes above.
 - What are drift and shock?
 - Why do we subtract 0.5 * sigma^2?
 - What is wrong with this model?
-
-## To answer before Lecture 3
-
-Is the right to **sell** at $120 worth more or less than the right to sell at $100? Why?
+- Why do a call and a put have different prices?
+- Why doesn't volatility affect call - put?
