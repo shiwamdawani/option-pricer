@@ -188,15 +188,86 @@ A higher strike makes a call cheaper (I pay more) and a put more expensive (I re
 - The outcome is certain, so volatility doesn't affect the difference.
 - It is a useful check: if the two sides don't match, something is wrong with the code. A simulation matches closely, not exactly.
 
-### Git and GitHub
+### GitHub
 
-Repository: https://github.com/shiwamdawani/option-pricer
+Repository: https://github.com/shiwamdawani/option-pricer (commands are in the Git reference section)
 
-    git add pricer.py notes.md
-    git commit -m "Describe what changed"
-    git push
+## Day 4: Black-Scholes and testing
 
-`add` chooses the files, `commit` saves a version, and `push` uploads it.
+### Three things to keep apart
+
+| | What it is | Its job |
+|---|---|---|
+| Geometric Brownian motion | A model | Describes how the share price moves |
+| Monte Carlo | A method | Simulates many futures from the model and averages the payoffs |
+| Black-Scholes | A formula | Works out the same average exactly |
+
+### The formula
+
+    Call = S * N(d1) - K * e^(-rT) * N(d2)
+    Put  = K * e^(-rT) * N(-d2) - S * N(-d1)
+
+    d1 = (ln(S / K) + (r + 0.5 * sigma^2) * T) / (sigma * sqrt(T))
+    d2 = d1 - sigma * sqrt(T)
+
+- In words: what I expect to receive minus what I expect to pay, in today's money.
+- N(x) is the chance that a standard normal number is below x. In Python: `norm.cdf(x)`.
+- N(d2) is the chance the call pays out in the model (about 56% in my example).
+- Volatility **is** an input (sigma). The answer is the same every time because there are no random numbers, not because volatility is ignored.
+
+### My results (S = K = 100, r = 0.05, sigma = 0.20, T = 1)
+
+| | Monte Carlo | Black-Scholes | Difference |
+|---|---|---|---|
+| Call | 10.4532 | 10.4506 | 0.0026 |
+| Put | 5.5723 | 5.5735 | 0.0012 |
+
+The match shows my **code** is right. It doesn't show that the **model** fits real markets, because both methods use the same assumptions.
+
+### Testing
+
+Run all tests with `python3 -m pytest`.
+
+| Code | Meaning |
+|---|---|
+| `assert` | This must be true, or the test fails |
+| `@pytest.mark.parametrize` | Repeats a test with different inputs |
+| `pytest.approx` | Compares decimals, allowing tiny rounding differences |
+| `pytest.raises(ValueError)` | Checks that bad input gives an error |
+
+When I removed `- 0.5 * sigma**2` on purpose, the 6 comparison tests failed. The parity test still passed because it only uses `black_scholes.py`. A test only protects the code it runs.
+
+## Git reference
+
+Git saves versions of my code on my computer. GitHub stores a copy online.
+
+**Every time I change something**
+
+| Command | What it does |
+|---|---|
+| `git status` | Shows what has changed. Safe to run any time |
+| `git add pricer.py` | Chooses a file to go in the next version |
+| `git commit -m "Message"` | Saves a version on my computer, with a note |
+| `git push` | Uploads my saved versions to GitHub |
+
+**Looking back**
+
+| Command | What it does |
+|---|---|
+| `git diff` | Shows the lines I changed but haven't added yet |
+| `git log --oneline` | Lists my saved versions (press q to exit) |
+
+**One-time setup**
+
+| Command | What it does |
+|---|---|
+| `git config --global user.name "..."` | Sets the name on my commits |
+| `git init` | Starts tracking a folder |
+| `git branch -M main` | Names the main branch "main" |
+| `git remote add origin <link>` | Links the folder to a GitHub repository |
+| `git push -u origin main` | First upload. After this, `git push` is enough |
+
+**Careful:** `git restore pricer.py` throws away unsaved-in-Git changes to that file. They can't be recovered with Git.
 
 ## Interview answers to practise
 
@@ -212,6 +283,12 @@ I used geometric Brownian motion. It takes today's price, the interest rate, vol
 **What is put-call parity?**
 Buying a call and selling a put at the same strike means you will definitely buy the share at that strike. So the difference in their prices is S - K * e^(-rT), which doesn't depend on volatility. I used it to check my pricer.
 
+**How do you know your pricer is right?**
+I compared it with the Black-Scholes formula, which gives the exact price under the same assumptions. I wrote automated tests for calls and puts at three strikes.
+
+**If Black-Scholes is exact, why use Monte Carlo?**
+For a European option, Black-Scholes is faster and exact, so I used it to check my code. Monte Carlo is useful for options without a simple formula, such as Asian options, because I only need to simulate the path and change the payoff.
+
 ## In my own words
 
 Fill these in without looking at the notes above.
@@ -225,3 +302,5 @@ Fill these in without looking at the notes above.
 - What is wrong with this model?
 - Why do a call and a put have different prices?
 - Why doesn't volatility affect call - put?
+- What is the difference between Brownian motion, Monte Carlo and Black-Scholes?
+- Why does Black-Scholes give the same answer every time?
