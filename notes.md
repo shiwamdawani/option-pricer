@@ -237,6 +237,42 @@ Run all tests with `python3 -m pytest`.
 
 When I removed `- 0.5 * sigma**2` on purpose, the 6 comparison tests failed. The parity test still passed because it only uses `black_scholes.py`. A test only protects the code it runs.
 
+## Day 5: How wrong is my answer?
+
+### Standard error
+
+    standard error = standard deviation of the discounted payoffs / sqrt(n)
+
+- It measures how much my price would typically move if I ran it again with new random numbers.
+- It comes from the simulation itself, so I don't need an exact answer to compare with.
+- The error falls with the **square root** of n. 4 times as many simulations halves the error, and 100 times as many makes it 10 times smaller.
+
+### 95% confidence interval
+
+    price +/- 1.96 * standard error
+
+If I repeated the whole simulation many times, about 95% of the ranges would contain the true price. About 5% would miss it, even when the code is right.
+
+### My results (call, S = K = 100, r = 0.05, sigma = 0.20, T = 1, exact price 10.4506)
+
+| Simulations | Price | Standard error | 95% range | Exact price inside? |
+|---|---|---|---|---|
+| 100 | 7.8258 | 1.0120 | 5.84 to 9.81 | No |
+| 10,000 | 10.3452 | 0.1477 | 10.06 to 10.63 | Yes |
+| 1,000,000 | 10.4532 | 0.0147 | 10.42 to 10.48 | Yes |
+
+### My chart
+
+![Monte Carlo price against number of simulations](convergence.png)
+
+The shaded area gets narrower because the error shrinks, and the blue line gets closer to the true value.
+
+### Useful to remember
+
+- After changing code, run `python3 -m pytest` to check nothing broke.
+- Python only reads **saved** files. A dot on the tab means unsaved changes.
+- `python3 -m pytest`: here `-m` means "run this installed module". In `git commit -m`, it means "message".
+
 ## Git reference
 
 Git saves versions of my code on my computer. GitHub stores a copy online.
@@ -289,6 +325,9 @@ I compared it with the Black-Scholes formula, which gives the exact price under 
 **If Black-Scholes is exact, why use Monte Carlo?**
 For a European option, Black-Scholes is faster and exact, so I used it to check my code. Monte Carlo is useful for options without a simple formula, such as Asian options, because I only need to simulate the path and change the payoff.
 
+**How accurate is your simulation?**
+I report a 95% confidence interval with each price. With a million simulations the standard error is about 1.5 cents. The error falls with the square root of the number of simulations, so halving it takes four times as many.
+
 ## In my own words
 
 Fill these in without looking at the notes above.
@@ -304,3 +343,5 @@ Fill these in without looking at the notes above.
 - Why doesn't volatility affect call - put?
 - What is the difference between Brownian motion, Monte Carlo and Black-Scholes?
 - Why does Black-Scholes give the same answer every time?
+- What is a standard error?
+- Why can a 95% confidence interval miss the true price?

@@ -10,8 +10,8 @@ def simulate_final_prices(S, r, sigma, T, n=1_000_000, seed=42):
     return S * np.exp(drift + shock)
 
 
-def price_option(S, K, r, sigma, T, kind="call", n=1_000_000, seed=42):
-    
+def price_with_error(S, K, r, sigma, T, kind="call", n=1_000_000, seed=42):
+    """Return the Monte Carlo price and its standard error."""
     final_price = simulate_final_prices(S, r, sigma, T, n, seed)
 
     if kind == "call":
@@ -21,7 +21,16 @@ def price_option(S, K, r, sigma, T, kind="call", n=1_000_000, seed=42):
     else:
         raise ValueError("kind must be 'call' or 'put'")
 
-    return np.exp(-r * T) * payoff.mean()
+    discounted = np.exp(-r * T) * payoff
+    price = discounted.mean()
+    error = discounted.std(ddof=1) / np.sqrt(n)
+    return price, error
+
+
+def price_option(S, K, r, sigma, T, kind="call", n=1_000_000, seed=42):
+    """Return the Monte Carlo price of a European call or put."""
+    price, error = price_with_error(S, K, r, sigma, T, kind, n, seed)
+    return price
 
 
 if __name__ == "__main__":
